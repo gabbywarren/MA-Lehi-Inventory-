@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isMtecUser() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email.matches('(?i).*@mtec\\.edu$');
+    }
+
+    function isCoordinator() {
+      let settings = get(/databases/$(database)/documents/settings/campus).data;
+      return isMtecUser()
+        && settings.coordinatorEmails.hasAny([request.auth.token.email]);
+    }
+
+    // Supply categories / courses
+    match /courses/{courseId} {
+      allow read: if isMtecUser();
+      allow write: if isCoordinator();
+    }
+
+    // Supply inventory items
+    match /items/{itemId} {
+      allow read: if isMtecUser();
+      // Instructors can log stock deductions and flag items for reorder/urgent;
+      // Coordinators can perform all edits including par levels, receives, and new items.
+      allow create, delete: if isCoordinator();
+      allow update: if isMtecUser();
+    }
+
+    // Non-inventory / special order requests from instructors
+    match /specialRequests/{reqId} {
+      allow read, create, update: if isMtecUser();
+      allow delete: if isCoordinator();
+    }
+
+    // Append-only audit log
+    match /transactions/{txId} {
+      allow read: if isMtecUser();
+      allow create: if isMtecUser();
+      allow update, delete: if false;
+    }
+
+    // Campus roster & coordinator configuration
+    match /settings/{docId} {
+      allow read: if isMtecUser();
+      allow write: if isCoordinator();
+    }
+  }
+}

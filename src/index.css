@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  /* Mountainland Technical College (MTECH) Official Brand Palette */
+  --color-mtech: #6D0020;
+  --color-mtech-dark: #520018;
+  --color-mtech-soft: #F9EDF1;
+  --color-mtech-tint: #F2D7DF;
+  --color-mtech-border: #DFBAC5;
+  --color-silver-1: #C2C2C2;
+  --color-silver-2: #E4E4E4;
+}
+
+@layer base {
+  html {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Hide number input spinners for clean touch inputs */
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+}
+
+/* Smooth horizontal tab scrolling without clunky scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Print styles for Vendor Order List */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-break-avoid {
+    break-inside: avoid;
+  }
+}
